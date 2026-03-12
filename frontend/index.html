@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<title>AI Reflect Dashboard</title>
+<style>
+
+body{
+font-family: Arial;
+background:#f5f5f5;
+padding:40px;
+}
+
+.card{
+background:white;
+padding:20px;
+margin:10px;
+border-radius:10px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>AI Reflect Dashboard</h1>
+
+<div class="card">
+<h2>Total Reflections</h2>
+<p id="total"></p>
+</div>
+
+<div class="card">
+<h2>Dominant Mood</h2>
+<p id="mood"></p>
+</div>
+
+<div class="card">
+<h2>Mood Stats</h2>
+<p id="stats"></p>
+</div>
+
+<div class="card">
+<h2>Mood Chart</h2>
+<canvas id="moodChart"></canvas>
+</div>
+
+<script>
+
+const token=localStorage.getItem("token");
+
+fetch("http://127.0.0.1:8000/api/dashboard", {
+headers:{
+"Authorization":"Bearer "+token
+}
+})
+.then(res=>res.json())
+.then(data=>{
+
+document.getElementById("total").innerText = data.total_reflections;
+document.getElementById("mood").innerText = data.dominant_mood;
+
+document.getElementById("stats").innerText =
+"Positive: "+data.mood_stats.positive+
+" | Neutral: "+data.mood_stats.neutral+
+" | Negative: "+data.mood_stats.negative;
+
+
+const ctx = document.getElementById('moodChart');
+
+new Chart(ctx, {
+type: 'bar',
+data: {
+labels: ['Positive','Neutral','Negative'],
+datasets: [{
+label: 'Mood Count',
+data: [
+data.mood_stats.positive,
+data.mood_stats.neutral,
+data.mood_stats.negative
+]
+}]
+}
+});
+});
+
+</script>
+
+</body>
+</html>
